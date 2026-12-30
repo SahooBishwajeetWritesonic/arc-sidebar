@@ -11,10 +11,11 @@ const MAX_PAGES = 3;
 
 /**
  * One search per kind: GitHub's search can't OR qualifiers together. The repository filter
- * is applied afterwards, so the menu can list them all.
+ * is applied afterwards, so the menu can list them all. No `archived:false`: GitHub's index can
+ * have a live repository down as archived, and then leaves out every pull request in it.
  */
 export function searchQueries(filters: GitHubFilters): string[] {
-  const common = ['is:pr', 'is:open', 'archived:false'];
+  const common = ['is:pr', 'is:open'];
   if (!filters.drafts) common.push('draft:false');
   const who = [
     ...(filters.createdByMe ? ['author:@me', 'assignee:@me'] : []),
@@ -36,7 +37,7 @@ export function ciQueries(filters: GitHubFilters): { query: string; state: CiSta
   const states: CiState[] = ['success', 'failure'];
   return states.flatMap((state) =>
     who.map((qualifier) => ({
-      query: `is:pr is:open archived:false status:${state} ${qualifier}`,
+      query: `is:pr is:open status:${state} ${qualifier}`,
       state,
     })),
   );

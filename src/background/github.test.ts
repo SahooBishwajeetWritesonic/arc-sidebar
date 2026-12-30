@@ -31,9 +31,9 @@ const page = (results: unknown[], { signedIn = true, pageCount = 1 } = {}) => ({
 describe('GitHub search', () => {
   it('asks for yours and your review requests, open, newest first', () => {
     expect(searchQueries(defaultGitHubFilters())).toEqual([
-      'is:pr is:open archived:false author:@me',
-      'is:pr is:open archived:false assignee:@me',
-      'is:pr is:open archived:false review-requested:@me',
+      'is:pr is:open author:@me',
+      'is:pr is:open assignee:@me',
+      'is:pr is:open review-requested:@me',
     ]);
     expect(searchUrl('is:pr author:@me', 2)).toBe(
       'https://github.com/search?q=is%3Apr+author%3A%40me&type=pullrequests&s=created&o=desc&p=2',
@@ -48,10 +48,7 @@ describe('GitHub search', () => {
         drafts: false,
         repos: ['acme/app', 'acme/web'],
       }),
-    ).toEqual([
-      'is:pr is:open archived:false draft:false author:@me',
-      'is:pr is:open archived:false draft:false assignee:@me',
-    ]);
+    ).toEqual(['is:pr is:open draft:false author:@me', 'is:pr is:open draft:false assignee:@me']);
   });
 
   it('reads pull requests out of a page, as plain text', () => {
@@ -105,10 +102,10 @@ describe('GitHub search', () => {
   it('marks whose checks passed or failed, and shrugs off a failed checks search', async () => {
     const filters = defaultGitHubFilters();
     expect(ciQueries(filters).map(({ query }) => query)).toEqual([
-      'is:pr is:open archived:false status:success involves:@me',
-      'is:pr is:open archived:false status:success review-requested:@me',
-      'is:pr is:open archived:false status:failure involves:@me',
-      'is:pr is:open archived:false status:failure review-requested:@me',
+      'is:pr is:open status:success involves:@me',
+      'is:pr is:open status:success review-requested:@me',
+      'is:pr is:open status:failure involves:@me',
+      'is:pr is:open status:failure review-requested:@me',
     ]);
     const answer = (broken: boolean) =>
       fetchPullRequests(filters, async (url) => {
